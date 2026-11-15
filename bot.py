@@ -1,0 +1,1 @@
+print("Discord Translation Bot -  Development Environment Ready")
