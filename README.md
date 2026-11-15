@@ -25,3 +25,7 @@ A Discord bot that allows users to translate a selected message into their prefe
 
 #Project Status
 -Development Version 1
+
+##Translation development
+
+Translation functionality will be developed in the feature/translation branch.
