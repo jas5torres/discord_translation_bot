@@ -1,8 +1,8 @@
-from database.db import initialize_database
 
 import os
 import discord
 from discord.ext import commands
+from translator import translate_text
 
 from database.db import(
     initialize_database,
@@ -46,8 +46,44 @@ async def my_language(interaction: discord.Interaction):
     else:
         message = "You have not set a preferred language yet."
     await interaction.response.send_message(message, ephemeral=True)
+@bot.tree.command(
+    name="translate",
+    description = "Translate a message to your preferred language."
+)
+
+async def translate(interaction: discord.Interaction, text: str):
+    #Get user's preferred language
+    target_language = get_preferred_language(interaction.user.id)
+    if not target_language:
+        await interaction.response.send_message(
+            "Please set your preferred language first using /set_language.",
+            ephemeral=True
+        )
+        return
+    #Defer while the API processes the translation
+    await interaction.response.defer()
+
+    try:
+        translated_text = translate_text(
+            text,
+            "en",
+            target_language
+        )
+        await interaction.followup.send(
+            f"Translated to {target_language}: {translated_text}"
+        )
+    except Exception as error:
+        print(f"Translation error: {error}")
+
+        await interaction.followup.send(
+            "Translation failed. Please check text and try again.",
+        )
+
+
+
 #Start bot using environment variable
 token = os.getenv("DISCORD_BOT_TOKEN")
 if not token:
     raise RuntimeError("DISCORD_BOT_TOKEN environment variable not set.")
 bot.run(token)
+
