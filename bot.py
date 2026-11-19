@@ -15,6 +15,26 @@ initialize_database()
 
 intents = discord.Intents.default()
 bot = commands.Bot(command_prefix="!", intents=intents)
+#Button to display the orignal message
+class OriginalMessageView(discord.ui.View):
+    def __init__(self, original_message):
+        super().__init__(timeout=180)
+        self.original_text = original_message
+
+    @discord.ui.button(
+        label = "View Original Message",
+        style = discord.ButtonStyle.primary,
+        emoji = "📝"
+    )
+    async def view_original(
+        self,
+        interaction: discord.Interaction,
+        button: discord.ui.Button
+    ):
+        await interaction.response.send_message(
+            f"Original message: {self.original_text}",
+            ephemeral=True
+    )
 #Config. discord bot
 @bot.event
 async def on_ready():
@@ -70,7 +90,8 @@ async def translate(interaction: discord.Interaction, text: str):
             target_language
         )
         await interaction.followup.send(
-            f"Translated to {target_language}: {translated_text}"
+            f"Translated to {target_language}: {translated_text}",
+            view = OriginalMessageView(text)
         )
     except Exception as error:
         print(f"Translation error: {error}")
