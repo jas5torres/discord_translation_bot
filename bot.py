@@ -6,6 +6,7 @@ from translator import translate_text
 
 from database.db import(
     initialize_database,
+    log_translation_request,
     set_preferred_language,
     get_preferred_language
 )
@@ -89,12 +90,26 @@ async def translate(interaction: discord.Interaction, text: str):
             "en",
             target_language
         )
+
+        log_translation_request(
+            interaction.user.id, 
+            "en",
+            target_language,
+            status="completed"
+        )
         await interaction.followup.send(
             f"Translated to {target_language}: {translated_text}",
             view = OriginalMessageView(text)
         )
     except Exception as error:
         print(f"Translation error: {error}")
+
+        log_translation_request(
+            interaction.user.id, 
+            "en",
+            target_language,
+            status="failed"
+        )
 
         await interaction.followup.send(
             "Translation failed. Please check text and try again.",

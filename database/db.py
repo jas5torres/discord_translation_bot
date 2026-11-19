@@ -57,7 +57,25 @@ def get_preferred_language(discord_user_id):
     connection.close()
 
     return result[0] if result else None
-        
+
+def log_translation_request(
+        discord_user_id, 
+        source_language,
+        target_language,
+        status="completed"
+):
+    connection = get_connection()
+    connection.execute("""
+        INSERT INTO translation_requests (discord_user_id,
+        source_language,
+        target_language,
+        status)
+
+        VALUES (?, ?, ?, ?)
+        """, (str(discord_user_id), source_language, target_language, status))
+    connection.commit()
+    connection.close()
+
 if __name__ == "__main__":
     initialize_database()
     print("Database initialized successfully.")
