@@ -16,11 +16,41 @@ initialize_database()
 
 intents = discord.Intents.default()
 bot = commands.Bot(command_prefix="!", intents=intents)
+
+class PrivateToggleView(discord.ui.View):
+    def __init__(self, original_text, translated_text):
+        super().__init__(timeout=180)
+        self.original_text = original_text
+        self.translated_text = translated_text
+        self.show_original = True
+    @discord.ui.button(
+        label = "View Translation",
+        style = discord.ButtonStyle.primary,
+        emoji = "🔄"
+    )
+    async def toggle_message(
+        self,
+        interaction: discord.Interaction,
+        button: discord.ui.Button
+    ):
+        if self.show_original:
+            self.show_original = False
+            button.label = "View Original Message"
+            content = f"Translated message: {self.translated_text}"
+        else:
+            self.show_original = True
+            button.label = "View Translation"
+            content = f"Original message: {self.original_text}"
+        await interaction.response.edit_message(
+            content=content,
+            view=self
+            )
 #Button to display the orignal message
 class OriginalMessageView(discord.ui.View):
-    def __init__(self, original_message):
+    def __init__(self, original_message, translated_message):
         super().__init__(timeout=180)
         self.original_text = original_message
+        self.translated_text = translated_message
 
     @discord.ui.button(
         label = "View Original Message",
@@ -34,7 +64,11 @@ class OriginalMessageView(discord.ui.View):
     ):
         await interaction.response.send_message(
             f"Original message: {self.original_text}",
-            ephemeral=True
+            view = PrivateToggleView(
+                self.original_text,
+                self.translated_text
+                ),
+                ephemeral=True
     )
 #Config. discord bot
 @bot.event
@@ -99,7 +133,7 @@ async def translate(interaction: discord.Interaction, text: str):
         )
         await interaction.followup.send(
             f"Translated to {target_language}: {translated_text}",
-            view = OriginalMessageView(text)
+            view = OriginalMessageView(text, translated_text)
         )
     except Exception as error:
         print(f"Translation error: {error}")
