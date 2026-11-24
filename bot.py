@@ -3,7 +3,8 @@ import os
 import discord
 from discord.ext import commands
 from translator import translate_text
-
+from dotenv import load_dotenv
+load_dotenv()
 from database.db import(
     initialize_database,
     log_translation_request,
@@ -152,6 +153,7 @@ async def translate(interaction: discord.Interaction, text: str):
 
 
 #Start bot using environment variable
+
 token = os.getenv("DISCORD_BOT_TOKEN")
 if not token:
     raise RuntimeError("DISCORD_BOT_TOKEN environment variable not set.")
