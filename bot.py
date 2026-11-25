@@ -154,7 +154,7 @@ async def translate(interaction: discord.Interaction, text: str):
 
 #Start bot using environment variable
 
-token = os.getenv("DISCORD_BOT_TOKEN")
+token = os.getenv("DISCORD_BOT_TOKEN") or os.getenv("DISCORD_TOKEN")
 if not token:
     raise RuntimeError("DISCORD_BOT_TOKEN environment variable not set.")
 bot.run(token)
