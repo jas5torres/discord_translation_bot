@@ -5,7 +5,7 @@ from discord.ext import commands
 from translator import translate_text
 from dotenv import load_dotenv
 load_dotenv()
-from database.db import(
+from database.db_postgres import(
     initialize_database,
     log_translation_request,
     set_preferred_language,
