@@ -1,6 +1,6 @@
 # Discord Translation Bot
 
-## roject Overview
+## Project Overview
 A Discord bot that allows users to translate a selected message into their preferred language. Users can save a language preference and switch between the original text and its translated version. Version 2 introduces a hosted PostgreSQL database to store user language preferences and translation request records, along with cloud hosting through ACL Clouds to keep the bot running continously.
 
 ### Features
