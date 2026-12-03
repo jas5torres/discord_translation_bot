@@ -60,3 +60,47 @@ class TestTranslator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+@patch("translator.requests.get")
+def test_spanish_uses_latin_american_code(self, mock_get):
+    mock_response = Mock()
+    mock_response.json.return_value = {
+        "responseStatus": 200,
+        "responseData": {
+            "translatedText": "hola"
+        }
+    }
+    mock_get.return_value = mock_response
+
+    result = translate_text("hello", "en", "es")
+
+    self.assertEqual(result, "hola")
+
+    mock_get.assert_called_once()
+
+    actual_parameters = mock_get.call_args.kwargs["params"]
+
+    self.assertEqual(
+        actual_parameters["langpair"],
+        "en|es-419"
+    )
+@patch("translator.requests.get")
+def test_other_languages_keep_original_code(self, mock_get):
+    mock_response = Mock()
+    mock_response.json.return_value = {
+        "responseStatus": 200,
+        "responseData": {
+            "translatedText": "bonjour"
+        }
+    }
+    mock_get.return_value = mock_response
+
+    result = translate_text("hello", "en", "fr")
+
+    self.assertEqual(result, "bonjour")
+
+    actual_parameters = mock_get.call_args.kwargs["params"]
+
+    self.assertEqual(
+        actual_parameters["langpair"],
+        "en|fr"
+    )
