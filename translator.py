@@ -15,6 +15,10 @@ def translate_text(text, source_language, target_language):
     if len(text.encode('utf-8')) > 500:
         raise ValueError("Message exceeds maximum length of 500 bytes.")
     #Prep API parameters
+    
+    if target_language == "es":
+        target_language = "es-419"
+
     parameters = {
         "q": text,
         "langpair": f"{source_language}|{target_language}"

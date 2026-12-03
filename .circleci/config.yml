@@ -1,4 +1,3 @@
-
 version: 2.1
 
 jobs:
@@ -17,7 +16,7 @@ jobs:
 
       - run:
           name: Run automated tests
-          command: python -m unittest discover -v
+          command: python -m unittest discover -s tests -p "test*.py" -v
 
 workflows:
   test-workflow:
