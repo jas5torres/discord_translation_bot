@@ -4,6 +4,8 @@ import discord
 from discord.ext import commands
 from translator import translate_text
 from dotenv import load_dotenv
+
+#Load environment variables from .env file
 load_dotenv()
 from database.db_postgres import(
     initialize_database,
@@ -12,18 +14,21 @@ from database.db_postgres import(
     get_preferred_language
 )
 
-#Initialize the DB
+#Initialize DB functions for preferences and translation requests
 initialize_database()
 
+#Configure Discord bot with default intents and command prefix
 intents = discord.Intents.default()
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 class PrivateToggleView(discord.ui.View):
+    #Provides a button to switch between orginal and translated messages
     def __init__(self, original_text, translated_text):
         super().__init__(timeout=180)
         self.original_text = original_text
         self.translated_text = translated_text
         self.show_original = True
+    #Button that switches the displayed message.
     @discord.ui.button(
         label = "View Translation",
         style = discord.ButtonStyle.primary,
@@ -42,17 +47,20 @@ class PrivateToggleView(discord.ui.View):
             self.show_original = True
             button.label = "View Translation"
             content = f"Original message: {self.original_text}"
+        #Update the message with new text.
         await interaction.response.edit_message(
             content=content,
             view=self
             )
 #Button to display the orignal message
 class OriginalMessageView(discord.ui.View):
+
     def __init__(self, original_message, translated_message):
         super().__init__(timeout=180)
         self.original_text = original_message
         self.translated_text = translated_message
 
+    #Provides a button for users to view orginal message privately.
     @discord.ui.button(
         label = "View Original Message",
         style = discord.ButtonStyle.primary,
@@ -63,6 +71,7 @@ class OriginalMessageView(discord.ui.View):
         interaction: discord.Interaction,
         button: discord.ui.Button
     ):
+        #Send the orginal message with an option to switch between transalations.
         await interaction.response.send_message(
             f"Original message: {self.original_text}",
             view = PrivateToggleView(
@@ -71,19 +80,20 @@ class OriginalMessageView(discord.ui.View):
                 ),
                 ephemeral=True
     )
-#Config. discord bot
+#Config. the bot when it connects to Discord.
 @bot.event
 async def on_ready():
     await bot.tree.sync()
     print(f"Bot is online as {bot.user}")
     print("Slash Commands have been synced.")
 
-#Set users pref. language
+#Slash command to set preferred language for translations.
 @bot.tree.command(
     name="set_language",
     description = "Set your preferred language for translations."
 )
 async def set_language(interaction: discord.Interaction, language: str):
+    #Store the user's preferred language in the database.
     user_id = interaction.user.id
     set_preferred_language(user_id, language)
     await interaction.response.send_message(
@@ -94,6 +104,7 @@ async def set_language(interaction: discord.Interaction, language: str):
     name="my_language",
     description = "Get your preferred language for translations."
 )
+#Slash command to retrieve the user's preferred language for translations.
 async def my_language(interaction: discord.Interaction):
     user_id = interaction.user.id
     language = get_preferred_language(user_id)
@@ -102,11 +113,12 @@ async def my_language(interaction: discord.Interaction):
     else:
         message = "You have not set a preferred language yet."
     await interaction.response.send_message(message, ephemeral=True)
+#Slash command to translate a message to the user's preferred language.
 @bot.tree.command(
     name="translate",
     description = "Translate a message to your preferred language."
 )
-
+#Translated the submitted text and record request in the database.
 async def translate(interaction: discord.Interaction, text: str):
     #Get user's preferred language
     target_language = get_preferred_language(interaction.user.id)
@@ -120,23 +132,27 @@ async def translate(interaction: discord.Interaction, text: str):
     await interaction.response.defer()
 
     try:
+        #Send the text to the translation module.
         translated_text = translate_text(
             text,
             "en",
             target_language
         )
-
+        #Record the successful translation request in the database.
         log_translation_request(
             interaction.user.id, 
             "en",
             target_language,
             status="completed"
         )
+        #Display the translation with button to view the original message.
         await interaction.followup.send(
             f"Translated to {target_language}: {translated_text}",
             view = OriginalMessageView(text, translated_text)
         )
+
     except Exception as error:
+        #Record the failed translation request in the database and notify the user.
         print(f"Translation error: {error}")
 
         log_translation_request(

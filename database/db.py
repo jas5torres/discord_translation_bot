@@ -31,6 +31,7 @@ def initialize_database():
     )""")
     connection.commit()
     connection.close()
+#Save or update the preferred language for a user in the database.
 def set_preferred_language(discord_user_id, language):
     connection = get_connection()
     connection.execute("""
@@ -43,7 +44,7 @@ def set_preferred_language(discord_user_id, language):
     """, (str(discord_user_id), language))
     connection.commit()
     connection.close()
-
+#Retrieve the preferred language for a user from the database.
 def get_preferred_language(discord_user_id):
     connection = get_connection()
 
@@ -57,7 +58,7 @@ def get_preferred_language(discord_user_id):
     connection.close()
 
     return result[0] if result else None
-
+#Record a translation request in the database with the provided details.
 def log_translation_request(
         discord_user_id, 
         source_language,
@@ -75,7 +76,7 @@ def log_translation_request(
         """, (str(discord_user_id), source_language, target_language, status))
     connection.commit()
     connection.close()
-
+#Allow the DB to be initialized when the script is run directly, ensuring that the necessary tables are created.
 if __name__ == "__main__":
     initialize_database()
     print("Database initialized successfully.")

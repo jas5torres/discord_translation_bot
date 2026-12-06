@@ -57,9 +57,10 @@ class TestTranslator(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             translate_text("Hello", "en", "es")
 
-
+#Run all tests when the script is executed directly.
 if __name__ == "__main__":
     unittest.main()
+#Test that Spanish uses the Latin American code "es-419" while other languages retain their original codes.
 @patch("translator.requests.get")
 def test_spanish_uses_latin_american_code(self, mock_get):
     mock_response = Mock()
@@ -76,13 +77,14 @@ def test_spanish_uses_latin_american_code(self, mock_get):
     self.assertEqual(result, "hola")
 
     mock_get.assert_called_once()
-
+    #Verify that the langpair parameter is set to "en|es-419" for Spanish translations.
     actual_parameters = mock_get.call_args.kwargs["params"]
 
     self.assertEqual(
         actual_parameters["langpair"],
         "en|es-419"
     )
+#Test that other languages retain their original codes and do not use the Latin American code.
 @patch("translator.requests.get")
 def test_other_languages_keep_original_code(self, mock_get):
     mock_response = Mock()
@@ -97,7 +99,7 @@ def test_other_languages_keep_original_code(self, mock_get):
     result = translate_text("hello", "en", "fr")
 
     self.assertEqual(result, "bonjour")
-
+    #Verify that the langpair parameter is set to "en|fr" for French translations and does not use the Latin American code.
     actual_parameters = mock_get.call_args.kwargs["params"]
 
     self.assertEqual(
